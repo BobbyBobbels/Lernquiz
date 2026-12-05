@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lern-Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--tx:#1b1b3a;--mu:#6b6b8d;--ac:#6c4bff;--ok:#1fbf75;--no:#ee4b5f;--bd:#d9daf0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1026;--card:#1a1b3a;--tx:#f1f1ff;--mu:#9a9bc4;--ac:#8d78ff;--bd:#2c2e5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1026;--card:#1a1b3a;--tx:#f1f1ff;--mu:#9a9bc4;--ac:#8d78ff;--bd:#2c2e5c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;text-align:center;margin:28px 0 6px;letter-spacing:.5px}
+h2{font-size:22px;margin:4px 0 16px}
+.sub{text-align:center;color:var(--mu);margin:0 0 28px}
+.scr{display:none}.scr.on{display:block}
+button{font:inherit;cursor:pointer;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:14px 16px;width:100%;margin:0 0 12px;text-align:center;min-height:54px;transition:background .15s,border-color .15s}
+button:active{transform:scale(.98)}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;font-size:20px}
+.ghost{background:transparent;color:var(--mu);min-height:44px}
+label{display:block;font-size:14px;color:var(--mu);margin:14px 0 6px}
+input,textarea{font:inherit;width:100%;padding:13px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}
+input:focus,textarea:focus{outline:none;border-color:var(--ac)}
+textarea{resize:vertical;min-height:84px}
+.bar{display:flex;justify-content:space-between;color:var(--mu);font-size:15px;margin-bottom:14px}
+.bar b{color:var(--ac)}
+.q{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:20px;font-size:20px;font-weight:600;margin-bottom:18px}
+.opt{text-align:left;font-size:18px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 0 18px var(--ok)}
+.opt.no{background:var(--no);border-color:var(--no);color:#fff;box-shadow:0 0 18px var(--no)}
+.big{font-size:56px;font-weight:800;text-align:center;color:var(--ac);margin:6px 0}
+.ctr{text-align:center}
+.arc{background:#0b0b1e;border:2px solid #39ff9c;border-radius:14px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#39ff9c;margin-bottom:16px}
+.arc .row{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed #1f5a43;font-size:18px}
+.arc .row:last-child{border:0}
+.arc .rk{width:34px;color:#ffd84a}.arc .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arc .pt{color:#fff}
+.arc .h{text-align:center;color:#ffd84a;letter-spacing:3px;padding-bottom:8px;border-bottom:2px solid #39ff9c;margin-bottom:6px}
+.item{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.item .t{flex:1;min-width:0}.item small{color:var(--mu);display:block}
+.item button{width:auto;margin:0;min-height:42px;padding:8px 12px;font-size:15px}
+.item button.sure{background:var(--no);border-color:var(--no);color:#fff}
+.tag{font-size:12px;color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+<section id="menu" class="scr on">
+  <h1>🧠 Lern-Quiz</h1>
+  <p class="sub">Beantworte Fragen, bis du eine falsch hast.</p>
+  <button class="pri" id="bStart">Start</button>
+  <button id="bAdd">Frage hinzufügen</button>
+  <button id="bHs">Highscore Liste</button>
+  <p class="sub" id="cnt"></p>
+</section>
+
+<section id="quiz" class="scr">
+  <div class="bar"><span id="qn"></span><b id="pts"></b></div>
+  <div class="q" id="qt"></div>
+  <div id="opts"></div>
+  <button class="ghost" id="bQuit">Abbrechen</button>
+</section>
+
+<section id="over" class="scr ctr">
+  <h2 id="ovt"></h2>
+  <div class="big" id="ovp"></div>
+  <p class="sub">Punkte</p>
+  <label for="nm" style="text-align:left">Dein Name für die Highscore Liste</label>
+  <input id="nm" maxlength="14" placeholder="Name" autocomplete="off">
+  <p></p>
+  <button class="pri" id="bSave">Speichern</button>
+  <button class="ghost" id="bSkip">Ohne Speichern zurück</button>
+</section>
+
+<section id="add" class="scr">
+  <h2>Frage hinzufügen</h2>
+  <label for="fq">Oberfrage</label>
+  <textarea id="fq" placeholder="z. B. Was ist die Hauptstadt von Frankreich?"></textarea>
+  <label for="fa">Richtige Antwort</label>
+  <input id="fa" autocomplete="off">
+  <label for="fw1">Falsche Antwort 1</label>
+  <input id="fw1" autocomplete="off">
+  <label for="fw2">Falsche Antwort 2</label>
+  <input id="fw2" autocomplete="off">
+  <p></p>
+  <button class="pri" id="bDone">Fertig</button>
+  <button id="bCat">Fragen Katalog</button>
+  <button class="ghost" id="bBack1">Zurück</button>
+</section>
+
+<section id="cat" class="scr">
+  <h2 id="catT">Fragen Katalog</h2>
+  <div id="list"></div>
+  <button class="ghost" id="bBack2">Zurück</button>
+</section>
+
+<section id="hs" class="scr">
+  <h2 class="ctr">🏆 Highscore Liste</h2>
+  <div class="arc" id="hsl"></div>
+  <button class="ghost" id="bBack3">Zurück</button>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+// Beispiel-Fragen: für alle Besucher gleich. Eigene Fragen werden zusätzlich auf dem Gerät gespeichert.
+const BASE=[
+ {id:"b1",q:"Wie viele Bundesländer hat Deutschland?",a:"16",w:["14","12"]},
+ {id:"b2",q:"Was ist die Hauptstadt von Frankreich?",a:"Paris",w:["Lyon","Marseille"]},
+ {id:"b3",q:"Wie viel ist 7 × 8?",a:"56",w:["54","48"]}
+];
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let custom=ls.get("quiz.custom",[]),hidden=ls.get("quiz.hidden",[]),scores=ls.get("quiz.scores",[]);
+const all=()=>BASE.filter(x=>!hidden.includes(x.id)).concat(custom);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)};
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);if(id==="menu"){const n=all().length;$("#cnt").textContent=n+(n===1?" Frage":" Fragen")+" im Katalog"}}
+
+// Quiz
+let deck=[],i=0,pts=0,locked=false;
+function start(){deck=shuffle(all());if(!deck.length){toast("Noch keine Fragen. Füge zuerst welche hinzu.");return}i=0;pts=0;show("quiz");ask()}
+function ask(){locked=false;const x=deck[i];$("#qn").textContent="Frage "+(i+1)+" von "+deck.length;$("#pts").textContent=pts+" Punkte";$("#qt").textContent=x.q;const box=$("#opts");box.replaceChildren();
+ shuffle([{t:x.a,ok:1},{t:x.w[0]},{t:x.w[1]}]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.dataset.ok=o.ok?"1":"";b.onclick=()=>pick(b,!!o.ok);box.append(b)})}
+function pick(b,ok){if(locked)return;locked=true;
+ if(ok){b.classList.add("ok");pts++;$("#pts").textContent=pts+" Punkte";setTimeout(()=>{i++;i<deck.length?ask():finish(true)},900)}
+ else{b.classList.add("no");const r=$('.opt[data-ok="1"]');if(r)r.classList.add("ok");setTimeout(()=>finish(false),1600)}}
+function finish(won){$("#ovt").textContent=won?"Alle Fragen geschafft! 🎉":"Leider falsch";$("#ovp").textContent=pts;$("#nm").value="";show("over")}
+function save(){const n=$("#nm").value.trim()||"Anonym";scores.push({n,p:pts,d:Date.now()});scores.sort((a,b)=>b.p-a.p||a.d-b.d);scores=scores.slice(0,20);ls.set("quiz.scores",scores);renderHs();show("hs")}
+
+// Highscore
+function renderHs(){const box=$("#hsl");box.replaceChildren();const h=document.createElement("div");h.className="h";h.textContent="HIGH SCORES";box.append(h);
+ if(!scores.length){const p=document.createElement("div");p.className="row";p.textContent="Noch keine Einträge.";box.append(p);return}
+ scores.forEach((s,k)=>{const r=document.createElement("div");r.className="row";
+  [["rk",(k+1)+"."],["nm",s.n],["pt",String(s.p)]].forEach(([c,t])=>{const e=document.createElement("span");e.className=c;e.textContent=t;r.append(e)});box.append(r)})}
+
+// Frage hinzufügen
+function done(){const q=$("#fq").value.trim(),a=$("#fa").value.trim(),w1=$("#fw1").value.trim(),w2=$("#fw2").value.trim();
+ if(!q||!a||!w1||!w2){toast("Bitte alle vier Felder ausfüllen.");return}
+ custom.push({id:"c"+Date.now(),q,a,w:[w1,w2]});ls.set("quiz.custom",custom);
+ ["#fq","#fa","#fw1","#fw2"].forEach(s=>$(s).value="");toast("Frage gespeichert ✓");$("#fq").focus()}
+
+// Katalog
+function renderCat(){const L=$("#list");L.replaceChildren();const qs=all();$("#catT").textContent="Fragen Katalog ("+qs.length+")";
+ if(!qs.length){const p=document.createElement("p");p.className="sub";p.textContent="Der Katalog ist leer.";L.append(p);return}
+ qs.forEach(x=>{const d=document.createElement("div");d.className="item";const t=document.createElement("div");t.className="t";
+  const s=document.createElement("span");s.textContent=x.q;const sm=document.createElement("small");sm.textContent="Richtig: "+x.a;t.append(s,sm);
+  const b=document.createElement("button");b.textContent="Löschen";let armed=0,to;
+  b.onclick=()=>{if(!armed){armed=1;b.textContent="Sicher?";b.classList.add("sure");to=setTimeout(()=>{armed=0;b.textContent="Löschen";b.classList.remove("sure")},3000);return}
+   clearTimeout(to);if(x.id[0]==="c"){custom=custom.filter(c=>c.id!==x.id);ls.set("quiz.custom",custom)}else{hidden.push(x.id);ls.set("quiz.hidden",hidden)}renderCat();toast("Frage gelöscht")};
+  d.append(t,b);L.append(d)})}
+
+$("#bStart").onclick=start;
+$("#bAdd").onclick=()=>show("add");
+$("#bHs").onclick=()=>{renderHs();show("hs")};
+$("#bQuit").onclick=()=>{locked=true;show("menu")};
+$("#bSave").onclick=save;
+$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")save()});
+$("#bSkip").onclick=()=>show("menu");
+$("#bDone").onclick=done;
+$("#bCat").onclick=()=>{renderCat();show("cat")};
+$("#bBack1").onclick=()=>show("menu");
+$("#bBack2").onclick=()=>show("add");
+$("#bBack3").onclick=()=>show("menu");
+show("menu");
+</script>
+</body>
+</html>
