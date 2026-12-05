@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lern-Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--tx:#1b1b3a;--mu:#6b6b8d;--ac:#6c4bff;--ok:#1fbf75;--no:#ee4b5f;--bd:#d9daf0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1026;--card:#1a1b3a;--tx:#f1f1ff;--mu:#9a9bc4;--ac:#8d78ff;--bd:#2c2e5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1026;--card:#1a1b3a;--tx:#f1f1ff;--mu:#9a9bc4;--ac:#8d78ff;--bd:#2c2e5c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;text-align:center;margin:28px 0 6px;letter-spacing:.5px}
+h2{font-size:22px;margin:4px 0 16px}
+.sub{text-align:center;color:var(--mu);margin:0 0 28px}
+.scr{display:none}.scr.on{display:block}
+button{font:inherit;cursor:pointer;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:14px 16px;width:100%;margin:0 0 12px;text-align:center;min-height:54px;transition:background .15s,border-color .15s}
+button:active{transform:scale(.98)}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;font-size:20px}
+.ghost{background:transparent;color:var(--mu);min-height:44px}
+label{display:block;font-size:14px;color:var(--mu);margin:14px 0 6px}
+input,textarea{font:inherit;width:100%;padding:13px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}
+input:focus,textarea:focus{outline:none;border-color:var(--ac)}
+textarea{resize:vertical;min-height:84px}
+.bar{display:flex;justify-content:space-between;color:var(--mu);font-size:15px;margin-bottom:14px}
+.bar b{color:var(--ac)}
+.q{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:20px;font-size:20px;font-weight:600;margin-bottom:18px}
+.opt{text-align:left;font-size:18px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 0 18px var(--ok)}
+.opt.no{background:var(--no);border-color:var(--no);color:#fff;box-shadow:0 0 18px var(--no)}
+.big{font-size:56px;font-weight:800;text-align:center;color:var(--ac);margin:6px 0}
+.ctr{text-align:center}
+.arc{background:#0b0b1e;border:2px solid #39ff9c;border-radius:14px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#39ff9c;margin-bottom:16px}
+.arc .row{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed #1f5a43;font-size:18px}
+.arc .row:last-child{border:0}
+.arc .rk{width:34px;color:#ffd84a}.arc .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arc .pt{color:#fff}
+.arc .h{text-align:center;color:#ffd84a;letter-spacing:3px;padding-bottom:8px;border-bottom:2px solid #39ff9c;margin-bottom:6px}
+.item{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.item .t{flex:1;min-width:0}.item small{color:var(--mu);display:block}
+.item button{width:auto;margin:0;min-height:42px;padding:8px 12px;font-size:15px}
+.item button.sure{background:var(--no);border-color:var(--no);color:#fff}
+.tag{font-size:12px;color:var(--ac)}
+.seg{display:flex;gap:8px;margin-bottom:4px}.seg button{margin:0;min-height:48px;font-size:16px}.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+textarea.ans{min-height:64px}
+#fq{min-height:200px}
+.q{white-space:pre-line}
+.opt,.q,.item .t{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+<section id="menu" class="scr on">
+  <h1>🧠 Lern-Quiz</h1>
+  <p class="sub">Beantworte Fragen, bis du eine falsch hast.</p>
+  <button class="pri" id="bStart">Start</button>
+  <button id="bAdd">Frage hinzufügen</button>
+  <button id="bHs">Highscore Liste</button>
+  <p class="sub" id="cnt"></p>
+  <p class="sub" id="st" style="font-size:14px;margin-top:-18px"></p>
+</section>
+
+<section id="quiz" class="scr">
+  <div class="bar"><span id="qn"></span><b id="pts"></b></div>
+  <div class="q" id="qt"></div>
+  <div id="opts"></div>
+  <button class="ghost" id="bQuit">Abbrechen</button>
+</section>
+
+<section id="over" class="scr ctr">
+  <h2 id="ovt"></h2>
+  <div class="big" id="ovp"></div>
+  <p class="sub">Punkte</p>
+  <label for="nm" style="text-align:left">Dein Name für die Highscore Liste</label>
+  <input id="nm" maxlength="14" placeholder="Name" autocomplete="off">
+  <p></p>
+  <button class="pri" id="bSave">Speichern</button>
+  <button class="ghost" id="bSkip">Ohne Speichern zurück</button>
+</section>
+
+<section id="add" class="scr">
+  <h2>Frage hinzufügen</h2>
+  <label for="fq">Oberfrage</label>
+  <textarea id="fq" maxlength="2000" placeholder="z. B. Was ist die Hauptstadt von Frankreich?"></textarea>
+  <label>Anzahl der Antwortmöglichkeiten</label>
+  <div class="seg"><button id="n3" class="on">3 Antworten</button><button id="n2">2 Antworten</button></div>
+  <label for="fa">Richtige Antwort</label>
+  <textarea id="fa" class="ans" maxlength="600"></textarea>
+  <label for="fw1" id="l1">Falsche Antwort 1</label>
+  <textarea id="fw1" class="ans" maxlength="600"></textarea>
+  <div id="w2box"><label for="fw2">Falsche Antwort 2</label>
+  <textarea id="fw2" class="ans" maxlength="600"></textarea></div>
+  <p></p>
+  <button class="pri" id="bDone">Fertig</button>
+  <button id="bCat">Fragen Katalog</button>
+  <button class="ghost" id="bBack1">Zurück</button>
+</section>
+
+<section id="cat" class="scr">
+  <h2 id="catT">Fragen Katalog</h2>
+  <div id="list"></div>
+  <button class="ghost" id="bBack2">Zurück</button>
+</section>
+
+<section id="hs" class="scr">
+  <h2 class="ctr">🏆 Highscore Liste</h2>
+  <div class="arc" id="hsl"></div>
+  <button class="ghost" id="bBack3">Zurück</button>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+// ONLINE-MODUS: Hier die Firebase-Realtime-Database-URL eintragen (in Anführungszeichen), z. B.
+// "https://mein-quiz-default-rtdb.europe-west1.firebasedatabase.app"
+// Leer lassen = Quiz speichert nur lokal auf dem Gerät.
+const DB_URL="https://lernquiz-483a9-default-rtdb.europe-west1.firebasedatabase.app";
+// Beispiel-Fragen (nur im lokalen Modus): Eigene Fragen werden zusätzlich auf dem Gerät gespeichert.
+const BASE=[
+ {id:"b1",q:"Wie viele Bundesländer hat Deutschland?",a:"16",w:["14","12"]},
+ {id:"b2",q:"Was ist die Hauptstadt von Frankreich?",a:"Paris",w:["Lyon","Marseille"]},
+ {id:"b3",q:"Wie viel ist 7 × 8?",a:"56",w:["54","48"]}
+];
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ON=!!DB_URL.trim();
+let custom=ls.get("quiz.custom",[]),hidden=ls.get("quiz.hidden",[]),scores=ls.get(ON?"quiz.sc":"quiz.scores",[]),qs=ls.get("quiz.qs",[]),online=null,lastKey="";
+const all=()=>ON?qs:BASE.filter(x=>!hidden.includes(x.id)).concat(custom);
+const api=(p,m,b)=>fetch(DB_URL.trim().replace(/\/$/,"")+"/"+p+".json",{method:m||"GET",body:b?JSON.stringify(b):undefined}).then(r=>{if(!r.ok)throw 0;return r.json()});
+function menuInfo(){const n=all().length;$("#cnt").textContent=n+(n===1?" Frage":" Fragen")+" im Katalog";
+ $("#st").textContent=!ON?"Nur auf diesem Gerät gespeichert":online===null?"Verbinde …":online?"🟢 Online: Fragen und Highscores teilst du mit allen":"🔴 Keine Verbindung, zeige gespeicherte Daten"}
+async function sync(){if(!ON)return;
+ try{const [a,b]=await Promise.all([api("questions"),api("scores")]);
+  qs=Object.entries(a||{}).filter(([,x])=>x&&x.q&&x.a&&x.w1).map(([id,x])=>({id,q:x.q,a:x.a,w:x.w2?[x.w1,x.w2]:[x.w1]}));
+  scores=Object.values(b||{}).filter(x=>x&&x.n).sort((x,y)=>y.p-x.p).slice(0,20);
+  ls.set("quiz.qs",qs);ls.set("quiz.sc",scores);online=true}catch(e){online=false}
+ const k=JSON.stringify([qs.map(x=>x.id),scores,online]);if(k===lastKey)return;lastKey=k;
+ if($("#menu").classList.contains("on"))menuInfo();
+ if($("#cat").classList.contains("on"))renderCat();
+ if($("#hs").classList.contains("on"))renderHs()}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)};
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);if(id==="menu"){menuInfo();checkUpdate()}}
+
+// Auto-Update: lädt die Seite neu, sobald sich die Datei auf dem Server geändert hat
+function sig(s){let h=5381;for(let k=0;k<s.length;k++)h=((h<<5)+h+s.charCodeAt(k))|0;return (h>>>0).toString(36)+s.length}
+async function checkUpdate(){
+ try{
+  if(!/^https?:$/.test(location.protocol))return;
+  const r=await fetch(location.pathname,{cache:"no-store"});if(!r.ok)return;
+  const h=sig(await r.text()),prev=ls.get("quiz.ver",null);
+  if(prev&&prev!==h){
+   if(!$("#menu").classList.contains("on"))return; // nie mitten im Quiz oder beim Tippen neu laden
+   ls.set("quiz.ver",h);location.replace(location.pathname+"?v="+h);return}
+  if(prev!==h)ls.set("quiz.ver",h)
+ }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkUpdate();sync()}});
+
+// Quiz
+let deck=[],i=0,pts=0,locked=false;
+function start(){deck=shuffle(all());if(!deck.length){toast("Noch keine Fragen. Füge zuerst welche hinzu.");return}i=0;pts=0;show("quiz");ask()}
+function ask(){locked=false;const x=deck[i];$("#qn").textContent="Frage "+(pts+1);$("#pts").textContent=pts+" Punkte";$("#qt").textContent=x.q;$("#qt").style.fontSize=x.q.length>200?"17px":"";const box=$("#opts");box.replaceChildren();
+ shuffle([{t:x.a,ok:1}].concat(x.w.filter(Boolean).map(t=>({t})))).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.dataset.ok=o.ok?"1":"";b.onclick=()=>pick(b,!!o.ok);box.append(b)})}
+function pick(b,ok){if(locked)return;locked=true;
+ if(ok){b.classList.add("ok");pts++;$("#pts").textContent=pts+" Punkte";setTimeout(()=>{i++;if(i>=deck.length){const last=deck[deck.length-1];deck=shuffle(all());if(deck.length>1&&deck[0].id===last.id)deck.push(deck.shift());i=0}ask()},900)}
+ else{b.classList.add("no");const r=$('.opt[data-ok="1"]');if(r)r.classList.add("ok");setTimeout(()=>finish(false),1600)}}
+function finish(won){$("#ovt").textContent="Leider falsch";$("#ovp").textContent=pts;$("#nm").value="";show("over")}
+async function save(){const n=$("#nm").value.trim()||"Anonym";
+ if(ON){$("#bSave").disabled=true;try{await api("scores","POST",{n,p:pts})}catch(e){toast("Konnte nicht online speichern.")}await sync();$("#bSave").disabled=false}
+ else{scores.push({n,p:pts,d:Date.now()});scores.sort((a,b)=>b.p-a.p||a.d-b.d);scores=scores.slice(0,20);ls.set("quiz.scores",scores)}
+ renderHs();show("hs")}
+
+// Highscore
+function renderHs(){const box=$("#hsl");box.replaceChildren();const h=document.createElement("div");h.className="h";h.textContent="HIGH SCORES";box.append(h);
+ if(!scores.length){const p=document.createElement("div");p.className="row";p.textContent="Noch keine Einträge.";box.append(p);return}
+ scores.forEach((s,k)=>{const r=document.createElement("div");r.className="row";
+  [["rk",(k+1)+"."],["nm",s.n],["pt",String(s.p)]].forEach(([c,t])=>{const e=document.createElement("span");e.className=c;e.textContent=t;r.append(e)});box.append(r)})}
+
+// Frage hinzufügen
+function done(){const q=$("#fq").value.trim(),a=$("#fa").value.trim(),w1=$("#fw1").value.trim(),w2=nOpt===3?$("#fw2").value.trim():"";
+ if(!q||!a||!w1||(nOpt===3&&!w2)){toast("Bitte alle Felder ausfüllen.");return}
+ const clear=()=>{["#fq","#fa","#fw1","#fw2"].forEach(s=>$(s).value="");grow();$("#fq").focus()};
+ if(ON){api("questions","POST",w2?{q,a,w1,w2}:{q,a,w1}).then(()=>{clear();toast("Frage gespeichert ✓ (für alle)");return sync()}).catch(()=>toast("Konnte nicht speichern. Bist du online?"));return}
+ custom.push({id:"c"+Date.now(),q,a,w:w2?[w1,w2]:[w1]});ls.set("quiz.custom",custom);clear();toast("Frage gespeichert ✓")}
+
+// Katalog
+function renderCat(){const L=$("#list");L.replaceChildren();const qs=all();$("#catT").textContent="Fragen Katalog ("+qs.length+")";
+ if(!qs.length){const p=document.createElement("p");p.className="sub";p.textContent="Der Katalog ist leer.";L.append(p);return}
+ qs.forEach(x=>{const d=document.createElement("div");d.className="item";const t=document.createElement("div");t.className="t";
+  const s=document.createElement("span");s.textContent=x.q;const sm=document.createElement("small");sm.textContent="Richtig: "+x.a+(x.w.length<2?" · 2 Antworten":"");t.append(s,sm);
+  const b=document.createElement("button");b.textContent="Löschen";let armed=0,to;
+  b.onclick=()=>{if(!armed){armed=1;b.textContent="Sicher?";b.classList.add("sure");to=setTimeout(()=>{armed=0;b.textContent="Löschen";b.classList.remove("sure")},3000);return}
+   clearTimeout(to);
+   if(ON){api("questions/"+x.id,"DELETE").then(()=>{toast("Frage für alle gelöscht");return sync()}).catch(()=>toast("Konnte nicht löschen."));return}
+   if(x.id[0]==="c"){custom=custom.filter(c=>c.id!==x.id);ls.set("quiz.custom",custom)}else{hidden.push(x.id);ls.set("quiz.hidden",hidden)}renderCat();toast("Frage gelöscht")};
+  d.append(t,b);L.append(d)})}
+
+$("#bStart").onclick=start;
+$("#bAdd").onclick=()=>show("add");
+$("#bHs").onclick=()=>{renderHs();show("hs")};
+$("#bQuit").onclick=()=>{locked=true;show("menu")};
+$("#bSave").onclick=save;
+$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")save()});
+$("#bSkip").onclick=()=>show("menu");
+const grow=()=>document.querySelectorAll("#add textarea").forEach(t=>{t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"});
+document.querySelectorAll("#add textarea").forEach(t=>t.addEventListener("input",grow));
+let nOpt=3;
+function setOpt(n){nOpt=n;$("#n3").classList.toggle("on",n===3);$("#n2").classList.toggle("on",n===2);$("#w2box").style.display=n===3?"":"none";$("#l1").textContent=n===3?"Falsche Antwort 1":"Falsche Antwort"}
+$("#n3").onclick=()=>setOpt(3);$("#n2").onclick=()=>setOpt(2);
+$("#bDone").onclick=done;
+$("#bCat").onclick=()=>{renderCat();show("cat")};
+$("#bBack1").onclick=()=>show("menu");
+$("#bBack2").onclick=()=>show("add");
+$("#bBack3").onclick=()=>show("menu");
+show("menu");
+if(ON){sync();setInterval(()=>{if(!document.hidden)sync()},8000)}
+</script>
+</body>
+</html>
